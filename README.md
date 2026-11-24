@@ -1,7 +1,9 @@
 # TektAnalytics
 
 A sourced, dated record of Nigerian construction material prices, growing into
-decision tools (a price dashboard and a basket pricer). Every price links to the
+decision tools (a price dashboard and a basket pricer).
+
+**Live site:** https://specialztech00-alt.github.io/TektAnalytics/ Every price links to the
 public source it came from, so anyone can check it.
 
 > **Rule:** only checked, sourced prices go in `data/prices.csv`. Never add a price

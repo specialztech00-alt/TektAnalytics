@@ -281,3 +281,10 @@ commit and `git push`. The site updates about a minute later.
 switched on, so the first deploy stopped at the "configure Pages" step (all data
 checks had passed). After the owner made the repo public and set Pages to
 "GitHub Actions", the next push deployed.
+
+**Update 2026-11-24: live.** The Pages "Source" setting was still "Deploy from a
+branch"; switching it to "GitHub Actions" and running the workflow fixed it.
+The site is live at **https://specialztech00-alt.github.io/TektAnalytics/**.
+Checked live: real data only (`is_sample: false`, no demo banner), dashboard shows
+₦10,500 and "+7.1% over 2 months", chart loads, pricer gives ₦1,050,000 for 100
+bags, and no page scrolls sideways at phone width (375px).
