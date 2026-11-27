@@ -288,3 +288,27 @@ The site is live at **https://specialztech00-alt.github.io/TektAnalytics/**.
 Checked live: real data only (`is_sample: false`, no demo banner), dashboard shows
 ₦10,500 and "+7.1% over 2 months", chart loads, pricer gives ₦1,050,000 for 100
 bags, and no page scrolls sideways at phone width (375px).
+
+---
+
+## 2026-11-27 — M0: rescope to the PRD
+
+**What changed**
+
+- The product direction changed. A research report and a new PRD
+  (`docs/PRD.md`) redefine TektAnalytics as a tool that **keeps a construction
+  budget true after approval**: re-price a project's BOQ against sourced Lagos
+  prices, split price movement into what the contract lets the contractor
+  **recover** vs **absorb**, and turn that into a QS co-signed evidence report.
+- `docs/RESCOPE_PLAN.md` audits every file in the repo and says what happens to
+  it (keep, rework, retire), the new folder structure, the database migration
+  order and milestones M1–M8. The owner approved it.
+- Decisions: the new stack is React + TypeScript + Supabase (so `CLAUDE.md` will
+  be rewritten in M1); market figures in the PRD stay out of the product until
+  their sources are checked; the two Abuja cement rows become history only; two
+  hosted Supabase projects (dev, prod) instead of Docker.
+- Housekeeping: the superseded draft `MVP_PLAN.md` was deleted, and the old
+  `phase-pipe` worktree (which still pointed at the pre-cleanup history) was
+  removed. The history backup bundle is untouched.
+
+No product code changed in M0. The current site stays live until M2 replaces it.
