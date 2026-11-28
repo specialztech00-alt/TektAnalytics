@@ -10,7 +10,46 @@ public source it came from, so anyone can check it.
 > you have not verified on its source page. Made-up or demo numbers belong only in
 > `data/prices.sample.csv`.
 
-## Layout
+## The new app (in progress: milestone M1, foundation)
+
+The product is being rebuilt as a Vite + React + TypeScript app on Supabase (see
+`docs/PRD.md`). Until M2, the live site above is still the old static prototype in `site/`.
+
+Requires Node 24+.
+
+```sh
+npm install        # once
+npm test           # database access-rule tests + unit tests (no Supabase needed)
+npm run lint       # code style checks
+npm run typecheck  # TypeScript checks
+npm run dev        # run the app locally at http://localhost:5173
+```
+
+**Connecting to Supabase (owner does this; never commit it):** create a file
+`.env.local` in the project folder with these two lines, using the **dev** project's
+values from Supabase → Project Settings → API:
+
+```
+VITE_SUPABASE_URL=<Project URL>
+VITE_SUPABASE_ANON_KEY=<anon public key>
+```
+
+Only the **anon** key goes here. The service-role key must never be put in this file
+or anywhere in the app. `.env.local` is already ignored by git.
+
+**Database:** `supabase/migrations/` holds the tables, access rules (RLS), triggers
+and audit log, as numbered SQL files applied in order. `supabase/tests/` runs them
+in an in-memory Postgres with TEST data to prove, for example, that a client from
+one organisation can't read another organisation's projects even with a guessed ID.
+
+| Path | What it is |
+|---|---|
+| `src/` | The app: `lib/supabase.ts` (browser client, anon key only), `features/auth/` (sign-in, staff guard) |
+| `supabase/migrations/` | Database tables, RLS policies, triggers, storage buckets |
+| `supabase/tests/` | Access-rule tests (TEST data only) and the test-only Supabase stand-in |
+| `.github/workflows/ci.yml` | Lint, type-check, tests and build on every push |
+
+## Layout of the old prototype
 
 | Path | What it is |
 |---|---|

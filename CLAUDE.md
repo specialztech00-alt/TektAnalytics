@@ -1,38 +1,47 @@
 # TektAnalytics — rules for every session
 
 ## Project goal
-TektAnalytics is a sourced, dated record of Nigerian construction material prices
-that grows into decision tools. The prototype will be shown to a potential investor,
-so it must be real, honest and working. Every number shown must trace back to a
-real source page that the owner (Peculiar) has checked.
+TektAnalytics helps contractors and clients manage construction cost escalation in
+Nigeria: sourced Lagos material prices, a BOQ re-evaluator, exposure and recoverable
+vs absorbed splits under the contract terms, QS-signed evidence reports, and an
+evidence ledger. Every number must trace back to a real, checked source.
+Requirements: `docs/PRD.md`. Plan and decisions: `docs/RESCOPE_PLAN.md`.
 
 ## Non-negotiable rules
-1. **NEVER invent data.** Every price in `data/prices.csv` comes from a real source
-   that the owner (Peculiar) has checked: a source page, or (for
-   `quote_type=market_quote` only) a supplier quote by phone, WhatsApp or visit,
-   with the supplier named and the notes saying how it was quoted. An assistant
-   may not add rows to `prices.csv` itself. Only the owner adds rows, after
-   checking the source.
-2. **Sample data lives only in `data/prices.sample.csv`.** It must use obviously fake
-   item names and sources (e.g. "Demo Material A", source "Demo Source - not real",
-   source_url `https://demo.invalid/`) so it cannot be mistaken for a real source or
-   attributed to a real company. Never use the names of real companies or websites
-   in the sample file.
-3. **Sample data must NEVER load silently.** The build only uses the sample file when
-   run with the explicit `--sample` flag. If `data/prices.csv` has no data rows, the
-   normal build must fail with a clear message, not fall back to the sample. Any page
-   that shows sample data must show the banner
-   **"ILLUSTRATIVE DEMO DATA - NOT REAL PRICES"**.
-4. **No frameworks.** Plain HTML, CSS and vanilla JS only (Tailwind via a pinned CDN
-   is allowed later). Python scripts use the standard library only.
-5. **Do not delete or overwrite any file the owner did not ask you to touch.** If you
-   want to delete something, ask first.
-6. **Never read, create or edit `.env` files or secrets.**
-7. **Work in small steps.** Stop at the end of each phase, list every file created,
-   explain how to run and check it, and wait for approval before the next phase.
+1. **NEVER invent data.** Prices come only from real sources the owner (Peculiar) or
+   staff have checked and recorded in the app. An assistant never adds price
+   observations, published prices or `data/prices.csv` rows. Seed only the material
+   catalogue, and only after the owner confirms it.
+2. **Test data is marked TEST** and lives only in test files or `seed/test/`. It never
+   runs against the production Supabase project and never names real companies.
+3. **Money:** Postgres `numeric(18,2)` (rates/percentages `numeric(18,6)`); in
+   TypeScript use `decimal.js`. Never use floating-point arithmetic for naira values.
+4. **Tests first for money maths.** `src/core/calc/` is pure (no UI or Supabase
+   imports) and every PRD §7.5 fixture has a test before any screen uses it.
+5. **Security:** RLS is enabled in the same migration that creates a table. The
+   browser uses only the anon key; the service-role key never reaches the browser or
+   any `VITE_` variable. Signed reports, observations and ledger documents stay
+   append-only, enforced in the database, not only the UI.
+6. **Wording:** never call an output "certified", "guaranteed" or a "forecast".
+   Unsigned outputs carry **"Draft: for review by a registered QS"**. Contract outputs
+   carry "Based on the contract terms provided by the client."
+7. **Unverified facts stay out of the product** (decision D1) until the owner has
+   checked the original source.
+8. **Do not delete or overwrite any file the owner did not ask you to touch.** Ask first.
+9. **Never read, create or edit `.env` files or secrets.** Name the variables; the
+   owner pastes values themselves.
+10. **One milestone per branch** (`m1-foundation`, ...). Stop at the end of each
+    milestone, list the files changed and how to check them, and wait for approval.
+
+## Stack
+Vite + React + TypeScript; Supabase (Postgres, Auth, Storage, Edge Functions);
+`decimal.js`; Vitest; ESLint. No other runtime libraries without the owner's OK.
+The old static site in `site/` and the Python scripts stay live until M2 replaces them.
 
 ## Working habits
-- After every phase, append a dated, plain-language entry to `docs/BUILD_LOG.md`
+- After every milestone, append a dated, plain-language entry to `docs/BUILD_LOG.md`
   (the owner is learning and journals from it).
-- Scope is defined in `docs/SCOPE.md`. Do not build out-of-scope features.
-- Before committing data changes, run `python scripts/validate.py`.
+- Before committing: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+- Database changes are new numbered files in `supabase/migrations/`; never edit a
+  migration that has already been applied to the dev or prod project.
+- Don't build anything listed in PRD §11 (out of scope).

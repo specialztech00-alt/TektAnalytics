@@ -1,0 +1,27 @@
+name: App checks
+
+# Lint, type-check, build, and run the unit and database (RLS) tests on every
+# push and pull request. The database tests run the migrations in an in-memory
+# Postgres, so no Supabase project or secret is needed here.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

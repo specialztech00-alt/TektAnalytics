@@ -14,3 +14,12 @@ __pycache__/
 Thumbs.db
 .vscode/
 .claude/
+
+# Node / Vite
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/

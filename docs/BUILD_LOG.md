@@ -312,3 +312,55 @@ bags, and no page scrolls sideways at phone width (375px).
   removed. The history backup bundle is untouched.
 
 No product code changed in M0. The current site stays live until M2 replaces it.
+
+---
+
+## 2026-11-28 — M1: foundation (app skeleton, database, access rules)
+
+**What was built**
+
+- **The new app skeleton** (Vite + React + TypeScript). It has a home page, a staff
+  sign-in page (`/login`) and a staff-only page (`/projects`). If Supabase isn't
+  connected yet, it says so instead of crashing. The browser only ever uses
+  Supabase's public "anon" key.
+- **The database, as 9 migration files** (`supabase/migrations/`). These are SQL
+  scripts that build the tables in order: organisations and user profiles (with
+  the five roles), the material catalogue, price observations and published
+  prices, projects with their contract terms, BOQ lines and base rates, the
+  evidence ledger, CPI/exchange-rate references, reports and QS reviews, an audit
+  log, and three private file buckets.
+- **Access rules (RLS) on every table, from the start.** A client only sees their
+  own organisation's projects. Staff see everything. Collectors can record prices
+  but only admins accept them. Only a reviewer with a QSRBN number can sign a
+  report. The public can see the catalogue and non-stale published prices only.
+- **Rules the database enforces itself**, so no screen or API call can get
+  around them:
+  - A recorded price can't be edited or deleted. A correction is a new row that
+    points to the old one.
+  - The price per standard unit is calculated by the database, not typed in.
+  - A signed report is locked for everyone.
+  - Ledger documents can't be changed (except the consent tick), and consent
+    starts as "no".
+  - Every change to the key tables is written to the audit log, which nobody can
+    edit.
+- **24 automatic tests** (`supabase/tests/rls.test.ts`). They build the whole
+  database in memory with TEST organisations and users, then try things that
+  must fail:
+  - a client guessing another organisation's project ID;
+  - a collector accepting a price;
+  - editing a signed report;
+  - a user making themselves admin.
+
+  They need no internet or Supabase account, so they run on every push
+  (`.github/workflows/ci.yml`).
+- **Rules updated:** `CLAUDE.md` is rewritten for the new stack (decision D2), and
+  `docs/SCOPE.md` now points to the PRD.
+
+**Not done yet (needs the owner)**
+
+- The migrations haven't been applied to a real Supabase project, because the dev
+  project doesn't exist yet. The material catalogue isn't seeded until the list
+  is confirmed. The licence (D8) is still MIT.
+
+**How to check it:** `npm install`, then `npm test` (24 passing). Also run
+`npm run lint`, `npm run typecheck` and `npm run build`.
